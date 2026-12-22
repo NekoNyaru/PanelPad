@@ -45,11 +45,10 @@ func gray(_ white: CGFloat, _ alpha: CGFloat = 1) -> CGColor { CGColor(colorSpac
 func gradient(_ colors: [CGColor], _ locations: [CGFloat]) -> CGGradient { CGGradient(colorsSpace: space, colors: colors as CFArray, locations: locations)! }
 
 /// 칸 하나: 뒤가 비치는 평평한 면에 가는 테두리. 광택, 그라데이션, 그림자는 쓰지 않는다.
-/// 아이콘 이름은 Finder 가 시스템의 글자색으로 그린다(어두운 화면 모드에서는 흰색에 가까운 색). 그 색은 바꿀 수 없으므로,
-/// 면의 밝기를 흰 글자와 검은 글자가 모두 읽히는 중간쯤으로 둔다.
-func pane(_ ctx: CGContext, _ path: (CGFloat) -> CGPath) {
+/// white 는 면에 흰색을 얼마나 섞는지(0~1).
+func pane(_ ctx: CGContext, white: CGFloat, _ path: (CGFloat) -> CGPath) {
     ctx.addPath(path(0))
-    ctx.setFillColor(gray(1, 0.30))
+    ctx.setFillColor(gray(1, white))
     ctx.fillPath()
     ctx.addPath(path(0.5))
     ctx.setStrokeColor(gray(1, 0.16))
@@ -83,7 +82,9 @@ func background(_ ctx: CGContext) {
     // 아이콘이 놓일 두 칸.
     for center in [Layout.app, Layout.folder] {
         let r = CGRect(x: center.x - Layout.tile.width / 2, y: center.y - Layout.tileTop, width: Layout.tile.width, height: Layout.tile.height)
-        pane(ctx) { CGPath(roundedRect: r.insetBy(dx: $0, dy: $0), cornerWidth: 24 - $0, cornerHeight: 24 - $0, transform: nil) }
+        // 아이콘의 이름은 Finder 가 그리는데, 바탕을 따로 정한 창에서는 화면 모드나 바탕 밝기와 상관없이 검은색이다
+        // (macOS 27.2 에서 확인). 그 색은 바꿀 수 없어서, 검은 글씨가 또렷이 읽히도록 칸을 밝게 둔다.
+        pane(ctx, white: 0.58) { CGPath(roundedRect: r.insetBy(dx: $0, dy: $0), cornerWidth: 24 - $0, cornerHeight: 24 - $0, transform: nil) }
     }
 
     // 두 칸 사이의 화살표(칸의 가운데 높이).
@@ -119,7 +120,7 @@ func background(_ ctx: CGContext) {
 func linkIcon(_ ctx: CGContext) {
     let d = Layout.button, canvas = Layout.icon
     let r = CGRect(x: canvas - d, y: canvas - d, width: d, height: d)
-    pane(ctx) { CGPath(ellipseIn: r.insetBy(dx: $0, dy: $0), transform: nil) }
+    pane(ctx, white: 0.30) { CGPath(ellipseIn: r.insetBy(dx: $0, dy: $0), transform: nil) }      // 흰 마크가 잘 보이게 칸보다 어둡게
     guard let mark = NSImage(data: Data(githubMark.utf8)) else { return }
     let m = d * 0.58
     mark.draw(in: NSRect(x: r.midX - m / 2, y: r.midY - m / 2, width: m, height: m), from: .zero, operation: .sourceOver, fraction: 1,
