@@ -96,6 +96,12 @@ open ~/Applications/PanelPad.app
 
 设置文件的各项说明和故障排除请参阅[英文版](../README.md)。
 
+## 参与贡献
+
+欢迎 Fork 和 Pull Request。可以自由 Fork、修改，并随时提交 Pull Request，无需事先走任何流程。
+
+在其他触摸面板上的使用结果尤其有帮助，无论能否正常工作。请在“设置”→“检测”中点按 **拷贝诊断信息**，并把内容贴到 [Issue](https://github.com/NekoNyaru/PanelPad/issues) 中。
+
 ## 许可
 
 MIT。请参阅 [LICENSE](../LICENSE)。

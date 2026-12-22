@@ -178,6 +178,12 @@ build/PanelPad.app/Contents/MacOS/PanelPad --check-layout   # in all five langua
 mkdir -p /tmp/shots && build/PanelPad.app/Contents/MacOS/PanelPad --snapshot /tmp/shots --lang en   # render the windows to PNG
 ```
 
+## Contributing
+
+Forks and pull requests are welcome. Fork it, change it, and send a pull request whenever you like; there is no process to follow first.
+
+Reports from other touch panels are especially useful, whether it worked or not. Open Settings → Verify, press **Copy Diagnostics**, and paste the result into an [issue](https://github.com/NekoNyaru/PanelPad/issues).
+
 ## Credits
 
 Made by [NekoNyaru](https://github.com/NekoNyaru), built together with Claude Fable 5.2 (Anthropic) in Claude Code. Written in Swift with AppKit.

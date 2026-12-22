@@ -120,6 +120,12 @@ open ~/Applications/PanelPad.app
 - 암호 입력란은 화면 키보드 입력을 받지 않을 수 있습니다.
 - 앱이 비정상 종료되면 패널이 멀티터치 방식에 남아 한 손가락 터치가 멈춥니다. 앱을 다시 열거나 USB 케이블을 뽑았다 꽂으세요.
 
+## 참여하기
+
+포크와 풀 리퀘스트를 환영합니다. 자유롭게 포크해서 고치고, 언제든 풀 리퀘스트를 보내 주세요. 미리 거쳐야 할 절차는 없습니다.
+
+다른 터치 패널에서 써 본 결과는 되든 안 되든 특히 도움이 됩니다. 설정 → 검증에서 **진단 내용 복사**를 눌러 그 내용을 [이슈](https://github.com/NekoNyaru/PanelPad/issues)에 붙여 주세요.
+
 ## 만든 사람
 
 [NekoNyaru](https://github.com/NekoNyaru)가 Claude Code에서 Claude Fable 5.2(Anthropic)와 함께 만들었습니다. Swift와 AppKit으로 작성했습니다.
