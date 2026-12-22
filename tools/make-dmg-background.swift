@@ -13,7 +13,6 @@ import AppKit
 // 아이콘과 그 이름은 Finder 가 그린다(자리는 tools/dmg-layout.py 가 정한다). 숫자를 바꾸면 그쪽도 함께 바꾼다.
 //
 // 바탕 그림은 한 장뿐이라 보는 사람의 언어에 따라 바꿀 수 없다. 그래서 글은 앱 이름과 라이선스만 둔다.
-// 아이콘 이름은 Finder 가 화면 모드에 따라 흰색이나 검은색으로 그리므로, 칸의 이름 자리는 두 색이 모두 읽히는 중간 밝기로 둔다.
 
 enum Layout {
     static let size = CGSize(width: 620, height: 380)        // 창 안쪽 크기(포인트)
@@ -22,14 +21,16 @@ enum Layout {
     static let folder = CGPoint(x: 432, y: 176)              // 응용 프로그램 폴더 아이콘의 가운데
     static let tile = CGSize(width: 132, height: 142)        // 아이콘과 이름이 들어가는 칸
     static let tileTop: CGFloat = 58                         // 칸의 위쪽 끝이 아이콘 가운데보다 이만큼 위
-    // 구석 여백: 창 가장자리에서 글과 단추까지. 단추 아래에는 Finder 가 (빈) 이름 자리를 잡아 두므로,
-    // 이보다 줄이면 그 자리가 창 밖으로 나가 창이 스크롤된다(이름 자리 약 43포인트).
-    static let corner: CGFloat = 48
+    // 구석 여백: 창 가장자리에서 글과 단추까지.
+    // 아래쪽은 더 줄일 수 없다. 단추 아래에 Finder 가 (빈) 이름 자리를 잡아 두는데(이름 글자 11포인트일 때 약 37포인트),
+    // 그 자리가 창 밖으로 나가면 창이 스크롤된다.
+    static let side: CGFloat = 24
+    static let bottom: CGFloat = 39
     /// 그림은 창보다 이만큼 길게 그린다. 제목 막대의 높이가 macOS 판마다 달라(28~32) 창 아래로 몇 포인트가 더 보일 수 있다.
     static let spare: CGFloat = 16
     static let button: CGFloat = 38                          // GitHub 단추의 지름
     /// 단추의 가운데. 라이선스 글도 이 높이에 맞춘다.
-    static var buttonCenter: CGPoint { CGPoint(x: size.width - corner - button / 2, y: size.height - corner - button / 2) }
+    static var buttonCenter: CGPoint { CGPoint(x: size.width - side - button / 2, y: size.height - bottom - button / 2) }
 }
 
 let license = "MIT License  ·  © 2026 NekoNyaru"
@@ -44,7 +45,8 @@ func gray(_ white: CGFloat, _ alpha: CGFloat = 1) -> CGColor { CGColor(colorSpac
 func gradient(_ colors: [CGColor], _ locations: [CGFloat]) -> CGGradient { CGGradient(colorsSpace: space, colors: colors as CFArray, locations: locations)! }
 
 /// 칸 하나: 뒤가 비치는 평평한 면에 가는 테두리. 광택, 그라데이션, 그림자는 쓰지 않는다.
-/// 면의 밝기는 Finder 가 그리는 아이콘 이름(흰색이나 검은색)이 둘 다 읽히는 중간쯤으로 둔다.
+/// 아이콘 이름은 Finder 가 시스템의 글자색으로 그린다(어두운 화면 모드에서는 흰색에 가까운 색). 그 색은 바꿀 수 없으므로,
+/// 면의 밝기를 흰 글자와 검은 글자가 모두 읽히는 중간쯤으로 둔다.
 func pane(_ ctx: CGContext, _ path: (CGFloat) -> CGPath) {
     ctx.addPath(path(0))
     ctx.setFillColor(gray(1, 0.30))
@@ -108,7 +110,7 @@ func background(_ ctx: CGContext) {
     // 아래 왼쪽 구석: 라이선스. 오른쪽 구석의 단추와 가운데 높이를 맞춘다.
     let text = NSAttributedString(string: license, attributes: [.font: NSFont.systemFont(ofSize: 12),
                                                                 .foregroundColor: NSColor(srgbRed: 1, green: 1, blue: 1, alpha: 0.52)])
-    text.draw(at: NSPoint(x: Layout.corner, y: Layout.buttonCenter.y - text.size().height / 2))
+    text.draw(at: NSPoint(x: Layout.side, y: Layout.buttonCenter.y - text.size().height / 2))
 }
 
 /// GitHub 바로가기의 아이콘. Finder 는 창 안의 아이콘을 모두 같은 크기(Layout.icon)로 그리므로,

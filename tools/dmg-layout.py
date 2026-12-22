@@ -15,15 +15,15 @@ import struct
 import sys
 
 WINDOW = (620, 380)                 # 창 안쪽 크기. 바탕 그림은 아래로 조금 더 길다
-TITLE_BAR = 30                      # 창 크기에는 제목 막대가 들어간다. macOS 판에 따라 28~32 라 가운데 값을 쓴다
+TITLE_BAR = 32                      # 창 크기에는 제목 막대가 들어간다. macOS 판에 따라 28~32 이고, 모자라면 창이 스크롤될 수 있어 큰 쪽을 쓴다
 ORIGIN = (220, 140)                 # 창이 뜨는 자리
 ICON_SIZE = 84
-TEXT_SIZE = 12
+TEXT_SIZE = 11                      # 10~16 만 된다. 이 밖의 값을 적으면 Finder 가 창 모양 전체를 무시한다
 LINK = " "                          # GitHub 바로가기. 이름이 빈칸 하나라 창에서는 아이콘만 보인다(tools/dmg-link.swift)
-CORNER = 48                         # 구석 여백(바탕 그림의 Layout.corner 와 같다)
+SIDE, BOTTOM = 24, 39               # 구석 여백(바탕 그림의 Layout.side, Layout.bottom 과 같다)
 # 아이콘의 가운데. 바로가기의 아이콘은 판의 오른쪽 아래 구석에 작은 단추가 그려져 있어, 판의 그 구석을 창 구석의 여백 자리에 맞춘다.
 ICONS = {"PanelPad.app": (188, 176), "Applications": (432, 176),
-         LINK: (WINDOW[0] - CORNER - ICON_SIZE // 2, WINDOW[1] - CORNER - ICON_SIZE // 2)}
+         LINK: (WINDOW[0] - SIDE - ICON_SIZE // 2, WINDOW[1] - BOTTOM - ICON_SIZE // 2)}
 BACKGROUND = ".background/background.tiff"
 
 MAC_EPOCH = 2082844800              # 1904-01-01 부터 1970-01-01 까지의 초
