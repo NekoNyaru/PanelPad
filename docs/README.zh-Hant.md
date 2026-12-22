@@ -12,7 +12,7 @@ macOS 把大多數外接 USB 觸控螢幕只當作單指滑鼠。PanelPad 直接
 
 - **只在一款面板上測試過。** WingCoolTouch（USB `27c0:0858`，1920×1080，10 點），macOS 27.2，Apple 晶片。
 - **其他面板未經測試。** 回報格式是從裝置的 HID 描述元讀取的，所以遵循 Windows 多點觸控規範的觸控螢幕很可能可用，但目前確認可用的只有上面這一款。
-- **不提供編譯好的 App。** 需要自行編譯。使用臨時簽名，未經公證。
+- **下載版沒有簽名。** [Releases](https://github.com/NekoNyaru/PanelPad/releases) 中的 App 沒有使用 Apple 開發者 ID 簽名，也未經公證，所以 macOS 一開始會阻擋它執行（見下方「安裝」）。也可以自行編譯。
 
 ## 手勢
 
@@ -33,6 +33,23 @@ macOS 把大多數外接 USB 觸控螢幕只當作單指滑鼠。PanelPad 直接
 三指和四指的預設動作與 Mac 觸控式軌跡板相同。可以在設定中把每個手勢改成其他動作或快速鍵。
 
 ## 安裝
+
+### 下載
+
+從 [Releases](https://github.com/NekoNyaru/PanelPad/releases) 下載 `.dmg`，打開後把 PanelPad 拖到「應用程式」檔案夾。
+
+這個 App **沒有使用 Apple 開發者 ID 簽名，也未經公證**，所以 macOS 第一次不會打開它。
+
+1. 先打開一次 PanelPad。出現無法驗證該 App 的提示後，關閉提示。
+2. 打開「系統設定」→「隱私權與安全性」，在下方的「安全性」中按一下 PanelPad 旁邊的 **強制打開**（Open Anyway），然後確認。
+
+只有在信任下載的檔案時才這樣做。如果不放心，請依照下面的方法自行編譯：在自己的 Mac 上編譯的 App 不會被阻擋。
+
+- 下載版 **僅適用於 Apple 晶片**，針對 macOS 13 或以上版本編譯。實際使用過的只有 macOS 27.2，更早的版本未經測試。
+- 不提供 Intel 版，因為這個 App 從未在 Intel Mac 上執行過。Intel 版只確認了可以編譯並在 Rosetta 下通過自我測試。如果你使用 Intel Mac，請依照下面的方法自行編譯，並歡迎透過 Issue 告知是否可用。
+- 每個版本的簽名都不同，所以更新後需要重新授予「輔助使用」權限：從列表中移除舊的 PanelPad，再加入新的。
+
+### 從原始碼編譯
 
 不需要 Xcode，只需要命令列工具（`xcode-select --install`）。
 

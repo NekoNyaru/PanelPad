@@ -14,7 +14,7 @@ This is a personal project. Read this before relying on it.
 
 - **Tested on one panel only**: WingCoolTouch (USB `27c0:0858`, 1920×1080, 10 points) on macOS 27.2, Apple silicon.
 - **Other panels are untested.** The report layout is read from each device's HID descriptor, so touch screens that follow the Windows multi-touch digitizer convention should work, but none besides the one above has been tried.
-- **No prebuilt app.** You build it yourself. The build is ad hoc signed and not notarized.
+- **The download is unsigned.** The app in [Releases](https://github.com/NekoNyaru/PanelPad/releases) is ad hoc signed, not signed with an Apple Developer ID and not notarized. macOS blocks it until you allow it (see [Install](#install)). You can also build it yourself.
 - **Translations are unreviewed.** The English, Japanese and Chinese text was not checked by native speakers.
 
 ## What it does
@@ -49,10 +49,28 @@ Also included:
 ## Requirements
 
 - macOS 13 or later (only macOS 27.2 has been tested)
-- Xcode Command Line Tools (`xcode-select --install`). Xcode itself is not needed.
+- An Apple silicon Mac for the download. On an Intel Mac you have to build it yourself, and that has not been tested.
+- To build it yourself: Xcode Command Line Tools (`xcode-select --install`). Xcode itself is not needed.
 - A USB touch screen that reports multiple contacts
 
 ## Install
+
+### Download
+
+Get the `.dmg` from [Releases](https://github.com/NekoNyaru/PanelPad/releases), open it and drag PanelPad into Applications.
+
+The app is **not signed with an Apple Developer ID and not notarized**, so macOS refuses to open it the first time:
+
+1. Open PanelPad once. macOS says it could not verify the app. Close that message.
+2. Open System Settings → Privacy & Security, scroll down to Security, and press **Open Anyway** next to the message about PanelPad. Confirm when asked.
+
+Do this only if you trust the download. If you would rather not, build the app yourself as described below: an app built on your own Mac is not blocked.
+
+- The download is for **Apple silicon only** and is built for macOS 13 or later. It has actually been used only on macOS 27.2; older versions are untested.
+- There is no Intel download, because the app has never been run on an Intel Mac. An Intel build compiles and passes the self-test under Rosetta, nothing more. If you have an Intel Mac, build from source, and please open an issue to say whether it works.
+- Each version has a different signature, so after updating you have to grant Accessibility again: remove the old PanelPad entry from the list and add the new one.
+
+### Build from source
 
 ```bash
 git clone https://github.com/NekoNyaru/PanelPad.git
@@ -61,7 +79,7 @@ bash build.sh --install
 open ~/Applications/PanelPad.app
 ```
 
-`build.sh` compiles the app, runs the self-test, and with `--install` copies it to `~/Applications`.
+`build.sh` compiles the app for the Mac it runs on (Apple silicon or Intel), runs the self-test, and with `--install` copies it to `~/Applications`. `bash build.sh --dmg` makes the disk image that is published in Releases; its window layout is written by `tools/dmg-layout.py` and its background is drawn by `tools/make-dmg-background.swift`.
 
 ## Permission
 

@@ -12,7 +12,7 @@ macOS 把大多数外接 USB 触摸屏只当作单指鼠标。PanelPad 直接读
 
 - **只在一款面板上测试过。** WingCoolTouch（USB `27c0:0858`，1920×1080，10 点），macOS 27.2，Apple 芯片。
 - **其他面板未经测试。** 报告格式是从设备的 HID 描述符读取的，所以遵循 Windows 多点触控规范的触摸屏很可能可用，但目前确认可用的只有上面这一款。
-- **不提供编译好的 App。** 需要自行编译。使用临时签名，未经公证。
+- **下载版没有签名。** [Releases](https://github.com/NekoNyaru/PanelPad/releases) 中的 App 没有使用 Apple 开发者 ID 签名，也未经公证，所以 macOS 一开始会阻止它运行（见下方“安装”）。也可以自行编译。
 
 ## 手势
 
@@ -33,6 +33,23 @@ macOS 把大多数外接 USB 触摸屏只当作单指鼠标。PanelPad 直接读
 三指和四指的默认动作与 Mac 触控板一致。可以在设置中把每个手势改成其他动作或快捷键。
 
 ## 安装
+
+### 下载
+
+从 [Releases](https://github.com/NekoNyaru/PanelPad/releases) 下载 `.dmg`，打开后把 PanelPad 拖到“应用程序”文件夹。
+
+这个 App **没有使用 Apple 开发者 ID 签名，也未经公证**，所以 macOS 第一次不会打开它。
+
+1. 先打开一次 PanelPad。出现无法验证该 App 的提示后，关闭提示。
+2. 打开“系统设置”→“隐私与安全性”，在下方的“安全性”中点按 PanelPad 旁边的 **仍要打开**（Open Anyway），然后确认。
+
+只有在信任下载的文件时才这样做。如果不放心，请按下面的方法自行编译：在自己的 Mac 上编译的 App 不会被阻止。
+
+- 下载版 **仅适用于 Apple 芯片**，面向 macOS 13 或更高版本编译。实际使用过的只有 macOS 27.2，更早的版本未经测试。
+- 不提供 Intel 版，因为这个 App 从未在 Intel Mac 上运行过。Intel 版只确认了可以编译并在 Rosetta 下通过自检。如果你使用 Intel Mac，请按下面的方法自行编译，并欢迎通过 Issue 告知是否可用。
+- 每个版本的签名都不同，所以更新后需要重新授予“辅助功能”权限：从列表中移除旧的 PanelPad，再添加新的。
+
+### 从源代码编译
 
 不需要 Xcode，只需要命令行工具（`xcode-select --install`）。
 
