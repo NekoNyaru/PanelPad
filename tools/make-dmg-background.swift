@@ -1,86 +1,127 @@
 import AppKit
 
-// 배포용 디스크 이미지(.dmg)를 열었을 때 창 바탕에 깔리는 그림을 코드로 그린다.
+// 배포용 디스크 이미지(.dmg)를 열었을 때 창에 보이는 그림 두 가지를 코드로 그린다.
 //   swift tools/make-dmg-background.swift <폴더>
-//       <폴더>/dmg-background.png, dmg-background@2x.png 를 만든다.
-//       그다음: tiffutil -cathidpicheck <폴더>/dmg-background.png <폴더>/dmg-background@2x.png -out Resources/dmg-background.tiff
+//       <폴더>/dmg-background.png, dmg-background@2x.png   창 바탕
+//       <폴더>/dmg-link.png                                 GitHub 바로가기의 아이콘(작은 유리 단추)
+//   그다음:
+//       tiffutil -cathidpicheck <폴더>/dmg-background.png <폴더>/dmg-background@2x.png -out Resources/dmg-background.tiff
+//       cp <폴더>/dmg-link.png Resources/dmg-link.png
 //
-// 모양은 앱의 권한 안내 창을 따른다: 어두운 바탕, 왼쪽 위의 흰 제목, 둥근 칸 안의 아이콘.
-// 왼쪽 칸에 앱, 오른쪽 칸에 응용 프로그램 폴더가 놓이고 그 사이에 화살표가 있다.
-// 아이콘과 그 이름은 Finder 가 그린다(자리는 tools/dmg-layout.py 가 정한다). 여기서는 칸과 화살표, 설명만 그린다.
+// 모양: 색 없는 짙은 바탕에 뒤가 비치는 평평한 칸(광택 없이 가는 테두리만). 가운데 위에 앱 이름, 왼쪽 칸에 앱, 오른쪽 칸에 응용 프로그램 폴더,
+// 그 사이에 화살표. 아래 왼쪽 구석에 라이선스, 아래 오른쪽 구석에 GitHub 단추가 같은 줄에 놓인다.
+// 아이콘과 그 이름은 Finder 가 그린다(자리는 tools/dmg-layout.py 가 정한다). 숫자를 바꾸면 그쪽도 함께 바꾼다.
 //
-// 바탕 그림은 한 장뿐이라 보는 사람의 언어에 따라 바꿀 수 없다. 그래서 설명을 다섯 언어로 함께 적는다.
-// 아이콘 이름은 Finder 가 화면 모드에 따라 흰색이나 검은색으로 그리므로, 칸은 두 색이 모두 읽히는 중간 회색으로 칠한다.
+// 바탕 그림은 한 장뿐이라 보는 사람의 언어에 따라 바꿀 수 없다. 그래서 글은 앱 이름과 라이선스만 둔다.
+// 아이콘 이름은 Finder 가 화면 모드에 따라 흰색이나 검은색으로 그리므로, 칸의 이름 자리는 두 색이 모두 읽히는 중간 밝기로 둔다.
 
 enum Layout {
-    static let size = CGSize(width: 660, height: 420)        // 창 안쪽 크기(포인트)
-    static let app = CGPoint(x: 190, y: 262)                 // 앱 아이콘의 가운데(왼쪽 위가 원점)
-    static let folder = CGPoint(x: 470, y: 262)              // 응용 프로그램 폴더 아이콘의 가운데
-    static let tile = CGSize(width: 168, height: 178)        // 아이콘과 이름이 들어가는 칸
-    static let tileLift: CGFloat = 10                        // 칸이 아이콘 가운데보다 아래로 내려간 정도(이름 자리)
+    static let size = CGSize(width: 620, height: 380)        // 창 안쪽 크기(포인트)
+    static let icon: CGFloat = 84                            // Finder 가 그리는 아이콘의 크기
+    static let app = CGPoint(x: 188, y: 176)                 // 앱 아이콘의 가운데(왼쪽 위가 원점)
+    static let folder = CGPoint(x: 432, y: 176)              // 응용 프로그램 폴더 아이콘의 가운데
+    static let tile = CGSize(width: 132, height: 142)        // 아이콘과 이름이 들어가는 칸
+    static let tileTop: CGFloat = 58                         // 칸의 위쪽 끝이 아이콘 가운데보다 이만큼 위
+    // 구석 여백: 창 가장자리에서 글과 단추까지. 단추 아래에는 Finder 가 (빈) 이름 자리를 잡아 두므로,
+    // 이보다 줄이면 그 자리가 창 밖으로 나가 창이 스크롤된다(이름 자리 약 43포인트).
+    static let corner: CGFloat = 48
+    /// 그림은 창보다 이만큼 길게 그린다. 제목 막대의 높이가 macOS 판마다 달라(28~32) 창 아래로 몇 포인트가 더 보일 수 있다.
+    static let spare: CGFloat = 16
+    static let button: CGFloat = 38                          // GitHub 단추의 지름
+    /// 단추의 가운데. 라이선스 글도 이 높이에 맞춘다.
+    static var buttonCenter: CGPoint { CGPoint(x: size.width - corner - button / 2, y: size.height - corner - button / 2) }
 }
 
-let headline = "Drag PanelPad into the Applications folder"
-let others = [
-    "PanelPad를 응용 프로그램 폴더로 끌어다 놓으세요",
-    "PanelPad を「アプリケーション」フォルダにドラッグしてください",
-    "将 PanelPad 拖到“应用程序”文件夹",
-    "將 PanelPad 拖到「應用程式」檔案夾",
-]
+let license = "MIT License  ·  © 2026 NekoNyaru"
 
-func gray(_ white: CGFloat, _ alpha: CGFloat = 1) -> NSColor { NSColor(srgbRed: white, green: white, blue: white, alpha: alpha) }
+/// GitHub 마크(Invertocat). 16×16 좌표의 한 줄짜리 그림이다.
+let githubMark = """
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="512" height="512"><path fill="#ffffff" d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>
+"""
 
-func draw(scale: CGFloat, to path: String) -> Bool {
-    let w = Int(Layout.size.width * scale), h = Int(Layout.size.height * scale)
-    guard let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: w, pixelsHigh: h, bitsPerSample: 8, samplesPerPixel: 4,
-                                     hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0),
+let space = CGColorSpace(name: CGColorSpace.sRGB)!
+func gray(_ white: CGFloat, _ alpha: CGFloat = 1) -> CGColor { CGColor(colorSpace: space, components: [white, white, white, alpha])! }
+func gradient(_ colors: [CGColor], _ locations: [CGFloat]) -> CGGradient { CGGradient(colorsSpace: space, colors: colors as CFArray, locations: locations)! }
+
+/// 칸 하나: 뒤가 비치는 평평한 면에 가는 테두리. 광택, 그라데이션, 그림자는 쓰지 않는다.
+/// 면의 밝기는 Finder 가 그리는 아이콘 이름(흰색이나 검은색)이 둘 다 읽히는 중간쯤으로 둔다.
+func pane(_ ctx: CGContext, _ path: (CGFloat) -> CGPath) {
+    ctx.addPath(path(0))
+    ctx.setFillColor(gray(1, 0.30))
+    ctx.fillPath()
+    ctx.addPath(path(0.5))
+    ctx.setStrokeColor(gray(1, 0.16))
+    ctx.setLineWidth(1)
+    ctx.strokePath()
+}
+
+/// 왼쪽 위가 원점인 그림판을 만들어 그리고 PNG 로 저장한다.
+func render(width: CGFloat, height: CGFloat, scale: CGFloat, to path: String, _ body: (CGContext) -> Void) -> Bool {
+    guard let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(width * scale), pixelsHigh: Int(height * scale), bitsPerSample: 8,
+                                     samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0),
           let context = NSGraphicsContext(bitmapImageRep: rep) else { return false }
-    rep.size = Layout.size
-    NSGraphicsContext.saveGraphicsState()
-    NSGraphicsContext.current = context
     let ctx = context.cgContext
-    // 왼쪽 위를 원점으로 쓴다.
-    ctx.translateBy(x: 0, y: CGFloat(h))
+    ctx.translateBy(x: 0, y: height * scale)
     ctx.scaleBy(x: scale, y: -scale)
+    NSGraphicsContext.saveGraphicsState()
     NSGraphicsContext.current = NSGraphicsContext(cgContext: ctx, flipped: true)
+    body(ctx)
+    NSGraphicsContext.restoreGraphicsState()
+    rep.size = NSSize(width: width, height: height)      // 다 그린 뒤에 정한다. 먼저 정하면 그림판이 배율을 한 번 더 곱한다.
+    guard let data = rep.representation(using: .png, properties: [:]) else { return false }
+    return (try? data.write(to: URL(fileURLWithPath: path))) != nil
+}
 
-    gray(0.118).setFill()
-    NSRect(origin: .zero, size: Layout.size).fill()
-
-    // 설명: 영어 제목 한 줄, 그 아래 나머지 네 언어.
-    let left: CGFloat = 30
-    NSAttributedString(string: headline, attributes: [.font: NSFont.systemFont(ofSize: 19, weight: .bold), .foregroundColor: gray(1)])
-        .draw(at: NSPoint(x: left, y: 26))
-    for (i, line) in others.enumerated() {
-        NSAttributedString(string: line, attributes: [.font: NSFont.systemFont(ofSize: 12, weight: .regular), .foregroundColor: gray(0.66)])
-            .draw(at: NSPoint(x: left, y: 60 + CGFloat(i) * 18))
-    }
+func background(_ ctx: CGContext) {
+    let size = CGSize(width: Layout.size.width, height: Layout.size.height + Layout.spare)
+    // 바탕: 위 왼쪽이 아주 조금 밝은 짙은 회색. 칸 뒤로 은은하게 비칠 만큼만 변화를 준다.
+    ctx.drawLinearGradient(gradient([gray(0.155), gray(0.095)], [0, 1]), start: .zero, end: CGPoint(x: size.width, y: size.height),
+                           options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
 
     // 아이콘이 놓일 두 칸.
     for center in [Layout.app, Layout.folder] {
-        let rect = NSRect(x: center.x - Layout.tile.width / 2, y: center.y - Layout.tile.height / 2 + Layout.tileLift,
-                          width: Layout.tile.width, height: Layout.tile.height)
-        gray(0.43).setFill()
-        NSBezierPath(roundedRect: rect, xRadius: 22, yRadius: 22).fill()
+        let r = CGRect(x: center.x - Layout.tile.width / 2, y: center.y - Layout.tileTop, width: Layout.tile.width, height: Layout.tile.height)
+        pane(ctx) { CGPath(roundedRect: r.insetBy(dx: $0, dy: $0), cornerWidth: 24 - $0, cornerHeight: 24 - $0, transform: nil) }
     }
 
-    // 두 칸 사이의 화살표.
-    let y = Layout.app.y + Layout.tileLift, x0 = Layout.app.x + Layout.tile.width / 2 + 26, x1 = Layout.folder.x - Layout.tile.width / 2 - 26
-    let arrow = NSBezierPath()
-    arrow.move(to: NSPoint(x: x0, y: y))
-    arrow.line(to: NSPoint(x: x1, y: y))
-    arrow.move(to: NSPoint(x: x1 - 15, y: y - 13))
-    arrow.line(to: NSPoint(x: x1, y: y))
-    arrow.line(to: NSPoint(x: x1 - 15, y: y + 13))
-    arrow.lineWidth = 5
-    arrow.lineCapStyle = .round
-    arrow.lineJoinStyle = .round
-    gray(0.72).setStroke()
-    arrow.stroke()
+    // 두 칸 사이의 화살표(칸의 가운데 높이).
+    let y = Layout.app.y - Layout.tileTop + Layout.tile.height / 2
+    let x0 = Layout.app.x + Layout.tile.width / 2 + 26, x1 = Layout.folder.x - Layout.tile.width / 2 - 26
+    ctx.setStrokeColor(gray(1, 0.62))
+    ctx.setLineWidth(3)
+    ctx.setLineCap(.round)
+    ctx.setLineJoin(.round)
+    ctx.move(to: CGPoint(x: x0, y: y))
+    ctx.addLine(to: CGPoint(x: x1, y: y))
+    ctx.move(to: CGPoint(x: x1 - 11, y: y - 10))
+    ctx.addLine(to: CGPoint(x: x1, y: y))
+    ctx.addLine(to: CGPoint(x: x1 - 11, y: y + 10))
+    ctx.strokePath()
 
-    NSGraphicsContext.restoreGraphicsState()
-    guard let data = rep.representation(using: .png, properties: [:]) else { return false }
-    return (try? data.write(to: URL(fileURLWithPath: path))) != nil
+    // 가운데 위: 앱 이름.
+    let centered = NSMutableParagraphStyle()
+    centered.alignment = .center
+    NSAttributedString(string: "PanelPad", attributes: [.font: NSFont.systemFont(ofSize: 22, weight: .semibold), .kern: 0.2, .paragraphStyle: centered,
+                                                        .foregroundColor: NSColor(srgbRed: 1, green: 1, blue: 1, alpha: 1)])
+        .draw(in: NSRect(x: 0, y: 34, width: Layout.size.width, height: 30))
+
+    // 아래 왼쪽 구석: 라이선스. 오른쪽 구석의 단추와 가운데 높이를 맞춘다.
+    let text = NSAttributedString(string: license, attributes: [.font: NSFont.systemFont(ofSize: 12),
+                                                                .foregroundColor: NSColor(srgbRed: 1, green: 1, blue: 1, alpha: 0.52)])
+    text.draw(at: NSPoint(x: Layout.corner, y: Layout.buttonCenter.y - text.size().height / 2))
+}
+
+/// GitHub 바로가기의 아이콘. Finder 는 창 안의 아이콘을 모두 같은 크기(Layout.icon)로 그리므로,
+/// 그 크기의 투명한 판 오른쪽 아래 구석에 작은 유리 단추를 그린다. 판의 오른쪽 끝과 아래 끝이 단추의 끝이다.
+/// (Finder 는 판의 둘레에 여백을 두고 창의 내용 크기를 잡는다. 단추를 구석에 붙여 그려야 창 구석 가까이에 둘 수 있다.)
+func linkIcon(_ ctx: CGContext) {
+    let d = Layout.button, canvas = Layout.icon
+    let r = CGRect(x: canvas - d, y: canvas - d, width: d, height: d)
+    pane(ctx) { CGPath(ellipseIn: r.insetBy(dx: $0, dy: $0), transform: nil) }
+    guard let mark = NSImage(data: Data(githubMark.utf8)) else { return }
+    let m = d * 0.58
+    mark.draw(in: NSRect(x: r.midX - m / 2, y: r.midY - m / 2, width: m, height: m), from: .zero, operation: .sourceOver, fraction: 1,
+              respectFlipped: true, hints: nil)
 }
 
 guard CommandLine.arguments.count == 2 else {
@@ -88,4 +129,7 @@ guard CommandLine.arguments.count == 2 else {
     exit(2)
 }
 let folder = CommandLine.arguments[1]
-exit(draw(scale: 1, to: folder + "/dmg-background.png") && draw(scale: 2, to: folder + "/dmg-background@2x.png") ? 0 : 1)
+let ok = render(width: Layout.size.width, height: Layout.size.height + Layout.spare, scale: 1, to: folder + "/dmg-background.png", background)
+    && render(width: Layout.size.width, height: Layout.size.height + Layout.spare, scale: 2, to: folder + "/dmg-background@2x.png", background)
+    && render(width: Layout.icon, height: Layout.icon, scale: 1024 / Layout.icon, to: folder + "/dmg-link.png", linkIcon)
+exit(ok ? 0 : 1)

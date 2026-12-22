@@ -14,12 +14,16 @@ import plistlib
 import struct
 import sys
 
-WINDOW = (660, 420)                 # 창 안쪽 크기 = 바탕 그림 크기
-TITLE_BAR = 28                      # 창 크기에는 제목 막대가 들어간다
+WINDOW = (620, 380)                 # 창 안쪽 크기. 바탕 그림은 아래로 조금 더 길다
+TITLE_BAR = 30                      # 창 크기에는 제목 막대가 들어간다. macOS 판에 따라 28~32 라 가운데 값을 쓴다
 ORIGIN = (220, 140)                 # 창이 뜨는 자리
-ICON_SIZE = 112
-TEXT_SIZE = 13
-ICONS = {"PanelPad.app": (190, 262), "Applications": (470, 262)}     # 아이콘의 가운데
+ICON_SIZE = 84
+TEXT_SIZE = 12
+LINK = " "                          # GitHub 바로가기. 이름이 빈칸 하나라 창에서는 아이콘만 보인다(tools/dmg-link.swift)
+CORNER = 48                         # 구석 여백(바탕 그림의 Layout.corner 와 같다)
+# 아이콘의 가운데. 바로가기의 아이콘은 판의 오른쪽 아래 구석에 작은 단추가 그려져 있어, 판의 그 구석을 창 구석의 여백 자리에 맞춘다.
+ICONS = {"PanelPad.app": (188, 176), "Applications": (432, 176),
+         LINK: (WINDOW[0] - CORNER - ICON_SIZE // 2, WINDOW[1] - CORNER - ICON_SIZE // 2)}
 BACKGROUND = ".background/background.tiff"
 
 MAC_EPOCH = 2082844800              # 1904-01-01 부터 1970-01-01 까지의 초
@@ -125,7 +129,7 @@ def main():
     view = plistlib.dumps({
         "viewOptionsVersion": 1, "arrangeBy": "none", "iconSize": float(ICON_SIZE), "textSize": float(TEXT_SIZE),
         "labelOnBottom": True, "showIconPreview": False, "showItemInfo": False,
-        "gridOffsetX": 0.0, "gridOffsetY": 0.0, "gridSpacing": 100.0, "scrollPositionX": 0.0, "scrollPositionY": 0.0,
+        "gridOffsetX": 0.0, "gridOffsetY": 0.0, "gridSpacing": 1.0,          # 간격이 크면 아이콘 둘레의 여백도 커져 창이 스크롤된다 "scrollPositionX": 0.0, "scrollPositionY": 0.0,
         "backgroundType": 2, "backgroundColorRed": 0.118, "backgroundColorGreen": 0.118, "backgroundColorBlue": 0.118,
         "backgroundImageAlias": alias(root, volume, BACKGROUND),
     }, fmt=binary)

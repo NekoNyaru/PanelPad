@@ -56,7 +56,7 @@ if [[ "${1:-}" == "--dmg" ]]; then
     # 받은 사람이 앱을 응용 프로그램 폴더로 끌어다 놓을 수 있게, 앱과 그 폴더의 바로가기를 함께 담는다.
     # 창의 모양(바탕 그림, 아이콘 자리)을 적어 넣어야 하므로 먼저 쓸 수 있는 이미지에 담았다가 압축한다.
     DMG="dist/PanelPad-$VERSION-$ARCH.dmg"
-    VOLUME=PanelPad
+    VOLUME="PanelPad $VERSION"          # 창의 제목 막대에 이 이름이 보인다
     RW=build/rw.dmg
     rm -rf "$RW" "$DMG"
     mkdir -p dist
@@ -67,8 +67,10 @@ if [[ "${1:-}" == "--dmg" ]]; then
     cp -R "$APP" "$MOUNT/PanelPad.app"
     ln -s /Applications "$MOUNT/Applications"
     mkdir "$MOUNT/.background"
-    # 바탕 그림은 tools/make-dmg-background.swift 로 그려 Resources 에 넣어 두었다.
+    # 바탕 그림과 바로가기 아이콘은 tools/make-dmg-background.swift 로 그려 Resources 에 넣어 두었다.
     cp Resources/dmg-background.tiff "$MOUNT/.background/background.tiff"
+    # 아래 오른쪽 구석의 GitHub 단추: 이름이 빈칸 하나인 인터넷 바로가기.
+    swift tools/dmg-link.swift "$MOUNT/ " "https://github.com/NekoNyaru/PanelPad" Resources/dmg-link.png
     python3 tools/dmg-layout.py "$MOUNT" "$VOLUME"
     rm -rf "$MOUNT/.fseventsd" "$MOUNT/.Trashes"
     hdiutil detach -quiet "$MOUNT"

@@ -79,7 +79,7 @@ bash build.sh --install
 open ~/Applications/PanelPad.app
 ```
 
-`build.sh` compiles the app for the Mac it runs on (Apple silicon or Intel), runs the self-test, and with `--install` copies it to `~/Applications`. `bash build.sh --dmg` makes the disk image that is published in Releases; its window layout is written by `tools/dmg-layout.py` and its background is drawn by `tools/make-dmg-background.swift`.
+`build.sh` compiles the app for the Mac it runs on (Apple silicon or Intel), runs the self-test, and with `--install` copies it to `~/Applications`. `bash build.sh --dmg` makes the disk image that is published in Releases; its window layout is written by `tools/dmg-layout.py`, its background is drawn by `tools/make-dmg-background.swift`, and the GitHub shortcut in its corner is made by `tools/dmg-link.swift`.
 
 ## Permission
 
