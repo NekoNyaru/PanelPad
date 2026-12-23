@@ -20,9 +20,9 @@ ORIGIN = (220, 140)                 # 창이 뜨는 자리
 ICON_SIZE = 84
 TEXT_SIZE = 11                      # 10~16 만 된다. 이 밖의 값을 적으면 Finder 가 창 모양 전체를 무시한다
 LINK = " "                          # GitHub 바로가기. 이름이 빈칸 하나라 창에서는 아이콘만 보인다(tools/dmg-link.swift)
-SIDE, BOTTOM = 24, 39               # 구석 여백(바탕 그림의 Layout.side, Layout.bottom 과 같다)
-# 아이콘의 가운데. 바로가기의 아이콘은 판의 오른쪽 아래 구석에 작은 단추가 그려져 있어, 판의 그 구석을 창 구석의 여백 자리에 맞춘다.
-ICONS = {"PanelPad.app": (188, 176), "Applications": (432, 176),
+SIDE, BOTTOM = 24, 39               # 창 구석에서 바로가기의 아이콘 판까지(바탕 그림의 Layout.side, Layout.bottom 과 같다)
+# 아이콘의 가운데. 바로가기의 아이콘은 판 한가운데에 작은 단추가 그려져 있다. 판을 창 구석으로 더 밀면 창이 스크롤된다.
+ICONS = {"PanelPad.app": (188, 162), "Applications": (432, 162),
          LINK: (WINDOW[0] - SIDE - ICON_SIZE // 2, WINDOW[1] - BOTTOM - ICON_SIZE // 2)}
 BACKGROUND = ".background/background.tiff"
 

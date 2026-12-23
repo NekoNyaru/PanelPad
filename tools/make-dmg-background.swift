@@ -9,7 +9,7 @@ import AppKit
 //       cp <폴더>/dmg-link.png Resources/dmg-link.png
 //
 // 모양: 색 없는 짙은 바탕에 뒤가 비치는 평평한 칸(광택 없이 가는 테두리만). 가운데 위에 앱 이름, 왼쪽 칸에 앱, 오른쪽 칸에 응용 프로그램 폴더,
-// 그 사이에 화살표. 아래 왼쪽 구석에 라이선스, 아래 오른쪽 구석에 GitHub 단추가 같은 줄에 놓인다.
+// 그 사이에 화살표. 아래 왼쪽에 라이선스, 아래 오른쪽에 GitHub 단추가 같은 줄에 놓인다.
 // 아이콘과 그 이름은 Finder 가 그린다(자리는 tools/dmg-layout.py 가 정한다). 숫자를 바꾸면 그쪽도 함께 바꾼다.
 //
 // 바탕 그림은 한 장뿐이라 보는 사람의 언어에 따라 바꿀 수 없다. 그래서 글은 앱 이름과 라이선스만 둔다.
@@ -17,20 +17,23 @@ import AppKit
 enum Layout {
     static let size = CGSize(width: 620, height: 380)        // 창 안쪽 크기(포인트)
     static let icon: CGFloat = 84                            // Finder 가 그리는 아이콘의 크기
-    static let app = CGPoint(x: 188, y: 176)                 // 앱 아이콘의 가운데(왼쪽 위가 원점)
-    static let folder = CGPoint(x: 432, y: 176)              // 응용 프로그램 폴더 아이콘의 가운데
+    static let app = CGPoint(x: 188, y: 162)                 // 앱 아이콘의 가운데(왼쪽 위가 원점)
+    static let folder = CGPoint(x: 432, y: 162)              // 응용 프로그램 폴더 아이콘의 가운데
     static let tile = CGSize(width: 132, height: 142)        // 아이콘과 이름이 들어가는 칸
     static let tileTop: CGFloat = 58                         // 칸의 위쪽 끝이 아이콘 가운데보다 이만큼 위
-    // 구석 여백: 창 가장자리에서 글과 단추까지.
-    // 아래쪽은 더 줄일 수 없다. 단추 아래에 Finder 가 (빈) 이름 자리를 잡아 두는데(이름 글자 11포인트일 때 약 37포인트),
+    // 구석 여백: 창 가장자리에서 GitHub 바로가기의 아이콘 판(Layout.icon 크기의 네모)까지.
+    // 단추는 그 판의 한가운데에 있다. Finder 는 바로가기를 고르면 판 전체에 테두리를 그리므로, 단추가 가운데에 있어야 테두리가 단추를 고르게 감싼다.
+    // 판을 창 구석으로 더 밀 수는 없다. 판 둘레에 Finder 가 여백을 두고, 아래에는 (빈) 이름 자리도 잡아 두는데(이름 글자 11포인트일 때 약 37포인트),
     // 그 자리가 창 밖으로 나가면 창이 스크롤된다.
     static let side: CGFloat = 24
     static let bottom: CGFloat = 39
     /// 그림은 창보다 이만큼 길게 그린다. 제목 막대의 높이가 macOS 판마다 달라(28~32) 창 아래로 몇 포인트가 더 보일 수 있다.
     static let spare: CGFloat = 16
     static let button: CGFloat = 38                          // GitHub 단추의 지름
-    /// 단추의 가운데. 라이선스 글도 이 높이에 맞춘다.
-    static var buttonCenter: CGPoint { CGPoint(x: size.width - side - button / 2, y: size.height - bottom - button / 2) }
+    /// 단추의 가운데(= 아이콘 판의 가운데). 라이선스 글도 이 높이에 맞춘다.
+    static var buttonCenter: CGPoint { CGPoint(x: size.width - side - icon / 2, y: size.height - bottom - icon / 2) }
+    /// 창의 옆 가장자리에서 단추까지. 라이선스 글도 왼쪽에서 이만큼 떨어뜨려 양쪽을 맞춘다.
+    static var edge: CGFloat { side + (icon - button) / 2 }
 }
 
 let license = "MIT License  ·  © 2026 NekoNyaru"
@@ -108,18 +111,18 @@ func background(_ ctx: CGContext) {
                                                         .foregroundColor: NSColor(srgbRed: 1, green: 1, blue: 1, alpha: 1)])
         .draw(in: NSRect(x: 0, y: 34, width: Layout.size.width, height: 30))
 
-    // 아래 왼쪽 구석: 라이선스. 오른쪽 구석의 단추와 가운데 높이를 맞춘다.
+    // 아래 왼쪽: 라이선스. 오른쪽의 단추와 가운데 높이, 가장자리 여백을 맞춘다.
     let text = NSAttributedString(string: license, attributes: [.font: NSFont.systemFont(ofSize: 12),
                                                                 .foregroundColor: NSColor(srgbRed: 1, green: 1, blue: 1, alpha: 0.52)])
-    text.draw(at: NSPoint(x: Layout.side, y: Layout.buttonCenter.y - text.size().height / 2))
+    text.draw(at: NSPoint(x: Layout.edge, y: Layout.buttonCenter.y - text.size().height / 2))
 }
 
 /// GitHub 바로가기의 아이콘. Finder 는 창 안의 아이콘을 모두 같은 크기(Layout.icon)로 그리므로,
-/// 그 크기의 투명한 판 오른쪽 아래 구석에 작은 유리 단추를 그린다. 판의 오른쪽 끝과 아래 끝이 단추의 끝이다.
-/// (Finder 는 판의 둘레에 여백을 두고 창의 내용 크기를 잡는다. 단추를 구석에 붙여 그려야 창 구석 가까이에 둘 수 있다.)
+/// 그 크기의 투명한 판 한가운데에 작은 단추를 그린다.
+/// (구석에 붙여 그리면 창 구석에 더 가까이 둘 수 있지만, 바로가기를 골랐을 때 Finder 가 판 전체에 그리는 테두리가 단추와 어긋나 보인다.)
 func linkIcon(_ ctx: CGContext) {
     let d = Layout.button, canvas = Layout.icon
-    let r = CGRect(x: canvas - d, y: canvas - d, width: d, height: d)
+    let r = CGRect(x: (canvas - d) / 2, y: (canvas - d) / 2, width: d, height: d)
     pane(ctx, white: 0.30) { CGPath(ellipseIn: r.insetBy(dx: $0, dy: $0), transform: nil) }      // 흰 마크가 잘 보이게 칸보다 어둡게
     guard let mark = NSImage(data: Data(githubMark.utf8)) else { return }
     let m = d * 0.58
