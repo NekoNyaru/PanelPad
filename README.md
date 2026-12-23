@@ -1,21 +1,33 @@
-# PanelPad
+<p align="center"><img src="docs/images/icon.png" width="128" alt="PanelPad icon"></p>
 
-Multi-touch gestures and an on-screen keyboard for external USB touch displays on macOS.
+<h1 align="center">PanelPad</h1>
 
-[한국어](docs/README.ko.md) · [日本語](docs/README.ja.md) · [简体中文](docs/README.zh-Hans.md) · [繁體中文](docs/README.zh-Hant.md)
+<p align="center">Multi-touch gestures and an on-screen keyboard for external USB touch displays on macOS.</p>
 
-<img src="docs/images/icon.png" width="128" alt="PanelPad icon">
+<p align="center"><a href="docs/README.ko.md">한국어</a> · <a href="docs/README.ja.md">日本語</a> · <a href="docs/README.zh-Hans.md">简体中文</a> · <a href="docs/README.zh-Hant.md">繁體中文</a></p>
 
-macOS treats most third-party USB touch screens as a one-finger mouse. PanelPad reads the multi-touch reports straight from the panel and turns them into scrolling, zooming, clicks, trackpad-style gestures and typing.
+<p align="center">macOS treats most third-party USB touch screens as a one-finger mouse. PanelPad reads the multi-touch reports straight from the panel and turns them into scrolling, zooming, clicks, trackpad-style gestures and typing.</p>
 
 ## Status
 
 This is a personal project. Read this before relying on it.
 
-- **Tested on one panel only**: WingCoolTouch (USB `27c0:0858`, 1920×1080, 10 points) on macOS 27.2, Apple silicon.
+- **Tested on one setup only.** One touch monitor on one Mac. The details are in [Tested setup](#tested-setup) below.
 - **Other panels are untested.** The report layout is read from each device's HID descriptor, so touch screens that follow the Windows multi-touch digitizer convention should work, but none besides the one above has been tried.
 - **The download is unsigned.** The app in [Releases](https://github.com/NekoNyaru/PanelPad/releases) is ad hoc signed, not signed with an Apple Developer ID and not notarized. macOS blocks it until you allow it (see [Install](#install)). You can also build it yourself.
 - **Translations are unreviewed.** The English, Japanese and Chinese text was not checked by native speakers.
+
+### Tested setup
+
+| Part | Details |
+|---|---|
+| Mac | Mac mini, Apple M6 |
+| macOS | 27.2 |
+| Display | 18.5-inch touch monitor, 1920×1080 (410 × 231 mm) |
+| Connection | One USB-C cable carrying both video and touch |
+| Touch controller | WingCoolTouch, USB `27c0:0858`, up to 10 contacts |
+
+If you try PanelPad on another setup, please say how it went in an [issue](https://github.com/NekoNyaru/PanelPad/issues), whether it worked or not.
 
 ## What it does
 

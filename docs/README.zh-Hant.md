@@ -1,18 +1,32 @@
-# PanelPad
+<p align="center"><img src="images/icon.png" width="128" alt="PanelPad icon"></p>
 
-一款 macOS 選單列 App，為外接 USB 觸控顯示器加入多點觸控手勢和螢幕鍵盤。
+<h1 align="center">PanelPad</h1>
 
-[English](../README.md) · [한국어](README.ko.md) · [日本語](README.ja.md) · [简体中文](README.zh-Hans.md)
+<p align="center">一款 macOS 選單列 App，為外接 USB 觸控顯示器加入多點觸控手勢和螢幕鍵盤。</p>
+
+<p align="center"><a href="../README.md">English</a> · <a href="README.ko.md">한국어</a> · <a href="README.ja.md">日本語</a> · <a href="README.zh-Hans.md">简体中文</a></p>
+
+<p align="center">macOS 把大多數外接 USB 觸控螢幕只當作單指滑鼠。PanelPad 直接讀取面板送出的多點觸控訊號，並把它們轉換成捲動、縮放、點按、觸控式軌跡板風格的手勢和文字輸入。</p>
 
 > 本文件未經母語者審校。
 
-macOS 把大多數外接 USB 觸控螢幕只當作單指滑鼠。PanelPad 直接讀取面板送出的多點觸控訊號，並把它們轉換成捲動、縮放、點按、觸控式軌跡板風格的手勢和文字輸入。
-
 ## 請先了解
 
-- **只在一款面板上測試過。** WingCoolTouch（USB `27c0:0858`，1920×1080，10 點），macOS 27.2，Apple 晶片。
+- **只在一套環境中測試過。** 一台觸控顯示器和一台 Mac，詳情見下方的「測試環境」表。
 - **其他面板未經測試。** 回報格式是從裝置的 HID 描述元讀取的，所以遵循 Windows 多點觸控規範的觸控螢幕很可能可用，但目前確認可用的只有上面這一款。
 - **下載版沒有簽名。** [Releases](https://github.com/NekoNyaru/PanelPad/releases) 中的 App 沒有使用 Apple 開發者 ID 簽名，也未經公證，所以 macOS 一開始會阻擋它執行（見下方「安裝」）。也可以自行編譯。
+
+### 測試環境
+
+| 項目 | 內容 |
+|---|---|
+| Mac | Mac mini，Apple M6 |
+| macOS | 27.2 |
+| 顯示器 | 18.5 吋觸控顯示器，1920×1080（410 × 231 mm） |
+| 連接 | 一條 USB-C 線（同時傳輸畫面和觸控） |
+| 觸控控制器 | WingCoolTouch，USB `27c0:0858`，最多 10 點 |
+
+如果你在其他環境中試用過，無論能否正常運作，都歡迎透過 [Issue](https://github.com/NekoNyaru/PanelPad/issues) 告知。
 
 ## 手勢
 

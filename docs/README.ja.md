@@ -1,18 +1,32 @@
-# PanelPad
+<p align="center"><img src="images/icon.png" width="128" alt="PanelPad icon"></p>
 
-macOS で外付けの USB タッチディスプレイにマルチタッチジェスチャーとスクリーンキーボードを追加するメニューバーアプリです。
+<h1 align="center">PanelPad</h1>
 
-[English](../README.md) · [한국어](README.ko.md) · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md)
+<p align="center">macOS で外付けの USB タッチディスプレイにマルチタッチジェスチャーとスクリーンキーボードを追加するメニューバーアプリです。</p>
+
+<p align="center"><a href="../README.md">English</a> · <a href="README.ko.md">한국어</a> · <a href="README.zh-Hans.md">简体中文</a> · <a href="README.zh-Hant.md">繁體中文</a></p>
+
+<p align="center">macOS は多くの外付け USB タッチスクリーンを 1 本指のマウスとしてしか扱いません。PanelPad はパネルが送るマルチタッチの信号を直接読み取り、スクロール、ズーム、クリック、トラックパッド風のジェスチャー、文字入力に変換します。</p>
 
 > この文書は機械的に書かれたもので、ネイティブによる確認を受けていません。
 
-macOS は多くの外付け USB タッチスクリーンを 1 本指のマウスとしてしか扱いません。PanelPad はパネルが送るマルチタッチの信号を直接読み取り、スクロール、ズーム、クリック、トラックパッド風のジェスチャー、文字入力に変換します。
-
 ## はじめに
 
-- **1 機種でのみテストしています。** WingCoolTouch（USB `27c0:0858`、1920×1080、10 点）、macOS 27.2、Apple シリコン。
+- **1 つの構成でのみテストしています。** タッチモニター 1 台と Mac 1 台です。詳細は下の「テストした構成」の表にあります。
 - **ほかのパネルは未確認です。** レポートの形式は機器の HID ディスクリプタから読み取るため、Windows のマルチタッチ規格に従うタッチスクリーンなら動く可能性が高いですが、確認できているのは上の 1 機種だけです。
 - **ダウンロード版は署名されていません。** [Releases](https://github.com/NekoNyaru/PanelPad/releases) のアプリは Apple の Developer ID で署名されておらず、公証も受けていません。そのため macOS は最初に起動をブロックします（下の「インストール」を参照）。ご自身でビルドすることもできます。
+
+### テストした構成
+
+| 項目 | 内容 |
+|---|---|
+| Mac | Mac mini、Apple M6 |
+| macOS | 27.2 |
+| ディスプレイ | 18.5 インチのタッチモニター、1920×1080（410 × 231 mm） |
+| 接続 | USB-C ケーブル 1 本（映像とタッチの両方） |
+| タッチコントローラー | WingCoolTouch、USB `27c0:0858`、最大 10 点 |
+
+ほかの構成で試した結果は、動いた場合も動かなかった場合も [Issue](https://github.com/NekoNyaru/PanelPad/issues) で教えてください。
 
 ## ジェスチャー
 

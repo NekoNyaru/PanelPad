@@ -1,17 +1,31 @@
-# PanelPad
+<p align="center"><img src="images/icon.png" width="128" alt="PanelPad icon"></p>
 
-macOS에서 외장 USB 터치 디스플레이로 멀티터치 제스처와 화면 키보드를 쓰게 해 주는 메뉴 막대 앱입니다.
+<h1 align="center">PanelPad</h1>
 
-[English](../README.md) · [日本語](README.ja.md) · [简体中文](README.zh-Hans.md) · [繁體中文](README.zh-Hant.md)
+<p align="center">macOS에서 외장 USB 터치 디스플레이로 멀티터치 제스처와 화면 키보드를 쓰게 해 주는 메뉴 막대 앱입니다.</p>
 
-macOS는 대부분의 외장 USB 터치 화면을 한 손가락짜리 마우스로만 다룹니다. PanelPad는 패널이 보내는 멀티터치 신호를 직접 읽어 스크롤, 확대, 클릭, 트랙패드식 제스처, 글자 입력으로 바꿉니다.
+<p align="center"><a href="../README.md">English</a> · <a href="README.ja.md">日本語</a> · <a href="README.zh-Hans.md">简体中文</a> · <a href="README.zh-Hant.md">繁體中文</a></p>
+
+<p align="center">macOS는 대부분의 외장 USB 터치 화면을 한 손가락짜리 마우스로만 다룹니다. PanelPad는 패널이 보내는 멀티터치 신호를 직접 읽어 스크롤, 확대, 클릭, 트랙패드식 제스처, 글자 입력으로 바꿉니다.</p>
 
 ## 먼저 알아 두실 것
 
-- **패널 하나에서만 시험했습니다.** WingCoolTouch (USB `27c0:0858`, 1920×1080, 10점), macOS 27.2, Apple silicon.
+- **한 가지 구성에서만 시험했습니다.** 터치 모니터 한 대와 Mac 한 대이고, 자세한 내용은 아래 "시험한 구성" 표에 있습니다.
 - **다른 패널은 시험하지 못했습니다.** 기기가 알려 주는 HID 설명서를 읽어 보고 형식을 알아내므로 Windows 멀티터치 규격을 따르는 터치 화면이면 될 가능성이 높지만, 확인된 것은 위 하나뿐입니다.
 - **내려받는 앱은 서명되지 않았습니다.** [Releases](https://github.com/NekoNyaru/PanelPad/releases)의 앱은 Apple 개발자 ID로 서명하지 않았고 공증도 받지 않았습니다. 그래서 macOS가 처음에 실행을 막습니다(아래 "설치" 참고). 직접 빌드할 수도 있습니다.
 - **번역은 검토 전입니다.** 영어·일본어·중국어 문구는 원어민 검토를 거치지 않았습니다.
+
+### 시험한 구성
+
+| 항목 | 내용 |
+|---|---|
+| Mac | Mac mini, Apple M6 |
+| macOS | 27.2 |
+| 화면 | 18.5인치 터치 모니터, 1920×1080 (410 × 231 mm) |
+| 연결 | USB-C 케이블 하나(영상과 터치를 함께 전송) |
+| 터치 부품 | WingCoolTouch, USB `27c0:0858`, 최대 10점 |
+
+다른 구성에서 써 보셨다면 되든 안 되든 [이슈](https://github.com/NekoNyaru/PanelPad/issues)로 알려 주세요.
 
 ## 제스처
 
